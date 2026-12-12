@@ -1,0 +1,3 @@
+## 2.1.33 (changes since the previous version)
+
+- Fixed spell tooltips and the Shift details on action buttons that hold a macro.

@@ -1,0 +1,5 @@
+## 2.0.27 (changes since 1.8.24)
+
+- Version 2: the addon now also shows what the stats of an item are worth to your class (hold the detail key over an item), including every druid form.
+- Counts your talents, racial traits and buffs. New options: Item stat scaling (General) and an Item details page.
+- Engine constants and updates now come from Blizzard's own game code and official notes.

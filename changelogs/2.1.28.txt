@@ -1,0 +1,5 @@
+## 2.1.28
+
+- Fixed the taint that blocked action bar buttons (ActionButton1:SetAttribute) and broke cooldowns after switching forms.
+- The options now open in a window of their own; Esc > Options > AddOns has a button to open it.
+- New Modules page: one table to turn each module and each kind of tooltip on or off.

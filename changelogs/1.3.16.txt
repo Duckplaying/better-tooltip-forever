@@ -1,0 +1,5 @@
+## 1.3.16
+
+- Fixed: talent tooltips show the talent's name again.
+- Changed: talent descriptions now keep the game's original layout.
+- Shift / Alt while already hovering (talents and spell book): new fix attempt, not yet tested in game.

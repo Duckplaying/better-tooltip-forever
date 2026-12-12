@@ -1,0 +1,34 @@
+## 1.1.10
+
+**Spell scaling now covers every class.** Many melee and hybrid abilities used to show no scaling at all, or a wrong base amount. This version reads what Blizzard has published and what the game's own spell texts say, so more spells show how they really scale. Where nobody knows the number, the tooltip says so instead of guessing.
+
+### New scaling
+- **Druid:** Swipe now scales with 3% of your Attack Power.
+- **Warrior:** Bloodthirst 45% of Attack Power. Revenge 25% (22.5% in Defensive Stance). Victory Rush 15%.
+- **Hunter:** Arcane Shot (0.15) and Serpent Sting (5% per tick) now scale with your Ranged Attack Power. Summon Hawk scales with 5% of it. Focused Fire adds 1% / 2% damage while your pet is out.
+- **Rogue:** Instant Poison and Deadly Poison now scale with Attack Power. Death Mark shows its damage cap for 1 to 5 combo points.
+- **Mage:** Frost Ward and Ice Barrier now add 10% of your frost spell power.
+- **Paladin / Druid:** Retribution Aura and Thorns show their damage per hit, including their spell power bonus.
+
+### New and corrected spells
+- **Holy Shock** shows both its damage and its healing.
+- **Penance** shows its three hits, for damage and for healing.
+- **Fire Nova**, **Explosive Trap** (hit and burn), **Magma Totem** and the **Rogue poisons** now have a breakdown.
+- **Consecration** now shows the damage the game's tooltip states. It used to show a wrong base.
+- **Flamestrike**: its burn was missing and is now included.
+- **Lacerate** shows its weapon damage per stack.
+- **Rip** now lists its damage for 1 to 5 combo points. It used to show only the tick at 0.
+- Hunter pet abilities no longer show your own numbers.
+
+### Community estimates
+Blizzard says Rake, Rip and Ferocious Bite scale with Attack Power, but has not published the numbers. They use what players measured in game, and every such line is labelled **(community estimate)**:
+- Rake: 7.3% on the hit and 6.9% per tick.
+- Rip: 6.5% per combo point over its duration, up to 4 combo points.
+- Ferocious Bite: 3.7% per combo point.
+
+### Still shown as "Coefficient unknown"
+Pounce, Lacerate's bleed, Eviscerate, Rupture and Between the Eyes. No number has been published or measured for them, and none is invented.
+
+### Good to know
+- Whenever the game's own data has a number, it is used over older patch notes (for example Stormstrike stays at 100%).
+- This version has only been tested in a simulated client, not in the live game. If a number looks wrong, `/btf verify <spell id>` prints ours next to the game's own description.

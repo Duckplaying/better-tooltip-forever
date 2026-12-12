@@ -1,0 +1,7 @@
+## 1.8.24 (changes since 1.7.22)
+
+- Spell scaling details now show in a separate box when another tooltip addon hides them.
+- New option: Spell details > Separate details box (Auto, Always, Never).
+- Fixed tooltips hidden by another tooltip addon being closed by the "no fade out" option.
+- Fixed the tooltip of the unit under the mouse being hidden by the "no fade out" option while the mouse was still on it.
+- An invisible tooltip alpha is no longer kept as the one to restore.

@@ -1,0 +1,7 @@
+## 2.1.34 (changes since the previous version)
+
+- Spell data updated to game build 71346 (Hunter, Warlock).
+- Hunter: Mend Pet healing +25%.
+- Warlock: Health Funnel healing +25%.
+- Hunter: Explosive Trap is read again from the game's new data layout (same values as before).
+- Not in the addon's data: pet hit and health changes, Summon Hawk fix, riding fixes, item and consumable changes.

@@ -1,0 +1,8 @@
+## 1.7.22
+
+- Restored translated spell details, settings and hints in all six supported languages, including regional Spanish stat names.
+- Fixed spell tooltips reverting to the default layout during the global cooldown in combat.
+- Fixed talent bonuses appearing while inactive or being counted twice, including Shadowform and Arcane Power.
+- Corrected Prayer of Mending healing, weapon ability damage and Auto Shot DPS estimates.
+- Fixed shortened item tooltips losing thousands separators, swapping stat values or cutting off consumable effects.
+- Fixed Shift and Alt tooltip updates, cursor positioning and navigation between settings pages.

@@ -1,0 +1,6 @@
+## 1.9.25 (changes since 1.8.24)
+
+- New: hold the detail key over an item to see what its stats are worth to your class (attack power, critical strike, dodge, health, mana, regeneration and more).
+- Druids see it for every form they know: Cat, Bear, Dire Bear and Moonkin.
+- Counts your talents, racial traits and buffs. Works in the details box too.
+- New options: Item stat scaling (General) and an Item details page under Items.

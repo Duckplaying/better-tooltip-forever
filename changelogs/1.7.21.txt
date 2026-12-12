@@ -1,0 +1,5 @@
+## 1.7.21
+
+- Changed: menus and labels now use only Blizzard's own game strings; everything else is in English.
+- Changed: item lines only use stat names from the game; the others keep the game's original text.
+- Fixed: wrong or self-made stat names are no longer shown.

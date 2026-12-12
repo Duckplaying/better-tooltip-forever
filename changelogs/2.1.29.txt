@@ -1,0 +1,4 @@
+## 2.1.29
+
+- The options window is now opaque (the game no longer shows through it).
+- Opening the options window closes the game's own settings.

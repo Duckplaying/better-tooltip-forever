@@ -1,0 +1,9 @@
+## 2.1.31 (changes since the previous version)
+
+- Hunter: Improved Serpent Sting is no longer listed as a talent.
+- Class data checked against the hotfix notes of December 7-8 (these values are in the addon since 2.1.30):
+- Druid: Lacerate weapon damage per stack 20% (was 10%).
+- Paladin: Holy Shock healing +20%; Judgement of Fury damage about -18%; Improved Righteous Fury 4/8/12% (was 3/6/9%); Oath of Light +50%.
+- Rogue: Eviscerate +11%; Deadly Poison +35%; Instant Poison +20%; Garrote and Rupture +18%; Mutilate 100% weapon damage; Aggression 10/20/30%; Hemorrhage 145% weapon damage.
+- Shaman: Lightning Mastery cooldown 2 minutes; Call of Thunder also lowers the mana cost of Lightning Bolt and Chain Lightning by 50%.
+- Priest: no data changed. Threat changes, Natural Reaction, Thick Hide, Seal of Fury absorb, Maelstrom Weapon and Boot Knife are not in the addon's data.

@@ -1,0 +1,5 @@
+## 1.6.20
+
+- Added: "School colours" theme, first in the list and the new default.
+- Changed: damage is coloured by school only with that theme; the other themes use their own colours again.
+- Changed: settings on the Classic theme switch to the new theme once.

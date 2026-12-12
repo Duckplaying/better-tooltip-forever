@@ -1,0 +1,28 @@
+## 1.3.15
+
+**Everything since 1.1.10.** Updated for Blizzard's latest game update (build 1.60.1.71091), with every spell and talent of all nine classes checked against the previous build and against Blizzard's hotfix notes up to November 23.
+
+### New
+- **Priest: Prayer of Mending now shows its healing.** All three ranks: 172, 298 and 413 plus 42.9% of your bonus healing, raised by Spiritual Healing and Twin Disciplines as the spell's own text says. It is shown **per jump**, because the heal comes when the target takes damage (up to 5 jumps), not when you cast it, so it has no HPS, crit or efficiency line.
+- **Druid: Tranquility now has its breakdown.** All four ranks were missing; they now show the healing per tick of the channel.
+
+### Fixed
+- **Talent window and spell book:** pressing **Shift** (details) or **Alt** (the game's own tooltip) while the mouse is already over a spell now changes the tooltip right away. Before, you had to move the mouse off and back on. If this refresh ever fails, the addon now prints one error line in chat instead of staying silent.
+- **Talents that need a weapon or shield now only count while you wear it.** Two-Handed Weapon Specialization (Paladin and Warrior), Ranged Weapon Specialization, Wand Specialization and Bastion were counted even without the item. Ranged Weapon Specialization now raises only the attacks that need a ranged weapon, and Wand Specialization only wand attacks.
+- **Physical damage was counted twice** for warriors, rogues and other physical classes with a damage-done talent or buff (for example Two-Handed Weapon Specialization or Death Wish). It is now counted once, with the game's own number.
+
+### Updated for Blizzard's changes
+- **Warlock:** the Intensity talent now also covers **Incinerate**, as Blizzard fixed on November 23.
+- **Rogue:** **Shank** no longer lists an empty combo point effect of its own. Combo points show only with the Boot Knife talent, as Blizzard describes.
+- No talent changed in this game update (all 527 talents, their ranks and their texts are identical). The numbers from Blizzard's hotfixes were already in the game data the addon reads: Wild Growth (6.6% per tick), Stormstrike (100% weapon damage, 8 s), Wrack (6 s channel), Vampiric Embrace (10%) and Two-Handed Weapon Specialization on Holy damage.
+
+### Removed
+- **The Season of Discovery runes that Forever does not have are gone from the addon's data** (163 spells): Starsurge, Sunfire, Lifebloom, Chimera Shot, Arcane Barrage, Living Bomb, Divine Storm, Mind Sear, Between the Eyes, Lava Lash, Chaos Bolt, Devastate and the rest. Forever does not teach them, so no tooltip ever asked for them. Real abilities that look similar were kept: the Judgements, Execute, Penance and Mutilate, and every talent.
+
+### Checked
+- The eight new Druid spells found in the game files (Wrath, Moonfire, Swipe, Berserk and others) are **not in any spellbook**, so nothing was added for them.
+- Every class's list of abilities was compared with an independent list built from the same game build.
+
+### Good to know
+- Twin Disciplines and Spiritual Healing on Prayer of Mending are added together (up to +15%); the game's text multiplies them (x1.155). The difference is at most 0.5%.
+- This version has only been tested in a simulated client, not in the live game. If a number looks wrong (for example a physical damage number that looks too low), `/btf verify <spell id>` prints ours next to the game's own description.

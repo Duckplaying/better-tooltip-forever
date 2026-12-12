@@ -1,0 +1,4 @@
+## 2.1.30 (changes since the previous version)
+
+- Spell data updated to build 1.60.1.71309, including the Hunter hotfix of December 4 (Arcane Shot, Summon Hawk, Lone Wolf, Volley).
+- Spell and talent data updated to game build 71309 (Druid, Hunter, Mage, Paladin, Rogue, Shaman).

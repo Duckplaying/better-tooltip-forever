@@ -1,0 +1,49 @@
+## Interface: 16001
+## Title: Better Tooltip Forever
+## Notes: Every tooltip in the game, restyled per type (font, sizes, separators, themes), plus the spell scaling breakdown. Hold Shift for details, Alt for the game's own tooltip.
+## Notes-esES: Todos los tooltips del juego, rediseñados por tipo (fuente, tamaños, separadores, temas), más el desglose del escalado de hechizos. Mayús para detalles, Alt para el tooltip original.
+## Notes-esMX: Todos los tooltips del juego, rediseñados por tipo (fuente, tamaños, separadores, temas), más el desglose del escalado de hechizos. Mayús para detalles, Alt para el tooltip original.
+## Notes-deDE: Alle Tooltips des Spiels, je nach Art neu gestaltet (Schriftart, Größen, Trennlinien, Designs), dazu die Zauberskalierung im Detail. Umschalt für Details, Alt für den Original-Tooltip.
+## Notes-frFR: Toutes les infobulles du jeu, redessinées par type (police, tailles, séparateurs, thèmes), avec le détail de la mise à l’échelle des sorts. Maj pour les détails, Alt pour l’infobulle d’origine.
+## Notes-ruRU: Все подсказки игры, оформленные по типам (шрифт, размеры, разделители, темы), и подробный расчёт масштабирования заклинаний. Shift — подробности, Alt — исходная подсказка.
+## Notes-ptBR: Todas as dicas do jogo, redesenhadas por tipo (fonte, tamanhos, separadores, temas), com o detalhamento do escalonamento dos feitiços. Shift para detalhes, Alt para a dica original.
+## Author: Better Tooltip Forever contributors
+## Version: 2.1.36
+## X-DataBuild: 1.60.1.71346
+## SavedVariablesPerCharacter: BetterTooltipForeverDB
+## OptionalDeps: LibSharedMedia-3.0
+## AddonCompartmentFunc: BetterTooltipForever_OnAddonCompartmentClick
+## IconTexture: Interface\AddOns\BetterTooltipForever\Media\icon
+## Category: Tooltip
+
+Core.lua
+Locales\enUS.lua
+Locales\esES.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\ruRU.lua
+Locales\ptBR.lua
+Data\Rules.lua
+Data\Spells_DRUID.lua
+Data\Spells_HUNTER.lua
+Data\Spells_MAGE.lua
+Data\Spells_PALADIN.lua
+Data\Spells_PRIEST.lua
+Data\Spells_ROGUE.lua
+Data\Spells_SHAMAN.lua
+Data\Spells_WARLOCK.lua
+Data\Spells_WARRIOR.lua
+Data\Scaling.lua
+Calc.lua
+Stats.lua
+Sections.lua
+Fonts.lua
+Types.lua
+Tooltip.lua
+DetailBox.lua
+Pretty.lua
+Cursor.lua
+Instant.lua
+ItemStats.lua
+ItemScaling.lua
+Options.lua

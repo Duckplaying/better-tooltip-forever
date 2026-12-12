@@ -1,0 +1,13 @@
+## 1.2.13
+
+### Fixed
+- **Druid: Tranquility now has its breakdown.** All four ranks were missing; they now show the healing per tick of the channel.
+- **Talents that need a weapon or shield now only count while you wear it.** Two-Handed Weapon Specialization (Paladin and Warrior), Ranged Weapon Specialization, Wand Specialization and Bastion were counted even without the item. Ranged Weapon Specialization now raises only the attacks that need a ranged weapon, and Wand Specialization only wand attacks.
+- **Physical damage was counted twice** for warriors, rogues and other physical classes with a damage-done talent or buff (for example Two-Handed Weapon Specialization or Death Wish). It is now counted once, with the game's own number.
+
+### Checked
+- The eight new Druid spells found in the game files (Wrath, Moonfire, Swipe, Berserk and others) are **not in any spellbook**, so nothing was added for them.
+- Every class's list of abilities was compared with an independent list built from the same game build.
+
+### Good to know
+- This version has only been tested in a simulated client, not in the live game. If a physical damage number looks too low, `/btf verify <spell id>` prints ours next to the game's own description.

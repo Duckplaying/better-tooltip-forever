@@ -1,0 +1,4 @@
+## 2.1.35 (changes since the previous version)
+
+- Spell data refreshed with the December 10 hotfixes (game build 71346).
+- Druid: minor Moonkin Form (Passive) data change; no damage or healing values changed.

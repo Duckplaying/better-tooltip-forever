@@ -1,0 +1,15 @@
+## 1.2.12
+
+**Updated for Blizzard's latest game update (build 1.60.1.71091).** Every spell and talent of all nine classes was checked against the previous build and against Blizzard's hotfix notes up to November 23.
+
+### What changed in the tooltips
+- **Warlock:** the Intensity talent now also covers **Incinerate**, as Blizzard fixed on November 23.
+- **Rogue:** **Shank** no longer lists an empty combo point effect of its own. Combo points show only with the Boot Knife talent, as Blizzard describes.
+
+### Checked and already right
+- No talent changed in this update (all 527 talents, their ranks and their texts are identical).
+- Numbers from Blizzard's hotfixes were already in the game data the addon reads: Wild Growth (6.6% per tick), Stormstrike (100% weapon damage, 8 s), Wrack (6 s channel), Vampiric Embrace (10%), Two-Handed Weapon Specialization on Holy damage.
+
+### Good to know
+- Talents that require a weapon (Two-Handed, Ranged and Wand Specialization) still count whether or not that weapon is equipped.
+- This version has only been tested in a simulated client, not in the live game. If a number looks wrong, `/btf verify <spell id>` prints ours next to the game's own description.

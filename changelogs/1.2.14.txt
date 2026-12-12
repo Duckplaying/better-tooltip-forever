@@ -1,0 +1,9 @@
+## 1.2.14
+
+### Removed
+- **The Season of Discovery runes that Forever does not have are gone from the addon's data** (163 spells): Starsurge, Sunfire, Lifebloom, Chimera Shot, Arcane Barrage, Living Bomb, Divine Storm, Mind Sear, Between the Eyes, Lava Lash, Chaos Bolt, Devastate and the rest. Forever does not teach them, so no tooltip ever asked for them; the data is now exactly the abilities of Forever.
+- Real abilities that look similar were kept: the Judgements, Execute, Penance and Mutilate, and every talent.
+
+### Good to know
+- Prayer of Mending (the Forever talent) still shows no healing breakdown; it was never in the data. The version that was there was the Season of Discovery rune.
+- This version has only been tested in a simulated client, not in the live game.

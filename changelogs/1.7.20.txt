@@ -1,0 +1,7 @@
+## 1.7.20
+
+- Added: German, French, Russian and Brazilian Portuguese.
+- Added: option to keep the game's original colour on shortened item lines.
+- Updated: Blizzard's November 25 hotfix (Druid talents, Oath of Light).
+- Added: Moonkin Form's 10% Arcane and Nature damage bonus.
+- Fixed: some spell header lines on non-English clients.

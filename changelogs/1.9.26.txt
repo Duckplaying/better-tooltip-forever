@@ -1,0 +1,4 @@
+## 1.9.26 (changes since the previous version)
+
+- Engine constants (armor per agility, block value, attack power per damage per second ...) are now read from Blizzard's own game code and notes and kept in one file; no number changed.
+- The update process now follows every part of the addon: spells, item scaling, item texts in six languages and Blizzard's interface code.

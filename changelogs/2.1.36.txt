@@ -1,0 +1,7 @@
+## 2.1.36 (changes since the previous version)
+
+- Spell and talent data updated to game build 71346 (Mage, Priest, Warlock).
+- Mage: Ice Barrier, Fire Ward, Frost Ward data updated from the official notes.
+- Mage: Mana Shield changes are not shown by the addon.
+- Priest: Power Word: Shield data updated from the official notes.
+- Warlock: Drain Life data updated from the official notes.

@@ -1,0 +1,8 @@
+## 1.1.11
+
+### Fixed
+- **Talent window and spell book:** pressing **Shift** (details) or **Alt** (the game's own tooltip) while the mouse is already over a spell now changes the tooltip right away. Before, you had to move the mouse off and back on.
+- If the refresh ever fails, the addon now prints one error line in chat instead of staying silent, so it can be reported.
+
+### Good to know
+- This fix has only been tested in a simulated client, not in the live game.

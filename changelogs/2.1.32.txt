@@ -1,0 +1,3 @@
+## 2.1.32 (changes since the previous version)
+
+- Fixed the tooltips of allies inside a dungeon: the addon no longer rebuilds or rewrites a unit tooltip whose lines the game hides.

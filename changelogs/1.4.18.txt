@@ -1,0 +1,5 @@
+## 1.4.18
+
+- Fixed: wrong creature names in Spanish spell damage bonuses (vs beasts and vs mechanical).
+- Added: shortened set bonuses against creature types.
+- Added: more shortened item bonuses against creature types (equipment, consumables, weapon oils and enchants).

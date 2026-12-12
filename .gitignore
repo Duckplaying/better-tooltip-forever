@@ -1,0 +1,14 @@
+# The repository is public: everything is ignored except what is listed here.
+# tools/publish.py adds the current release zip by force.
+*
+!.gitignore
+!.github/
+!.github/workflows/
+!.github/workflows/curseforge.yml
+!BetterTooltipForever/
+!BetterTooltipForever/**
+!changelogs/
+!changelogs/*.txt
+!tools/
+!tools/publish.py
+!tools/curseforge.json

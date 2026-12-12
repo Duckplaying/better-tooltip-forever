@@ -1,0 +1,6 @@
+## 1.5.19
+
+- Added: damage numbers are coloured by spell school (Physical, Holy, Fire, Nature, Frost, Shadow, Arcane).
+- Changed: new school colours for spell names and item stat lines.
+- Added: option to disable the item stat summary module.
+- Added: option to disable the spell scaling module.

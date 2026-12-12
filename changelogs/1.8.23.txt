@@ -1,0 +1,5 @@
+## 1.8.23
+
+- Spell scaling details now show in a separate box when another tooltip addon hides them.
+- New option: Spell details > Separate details box (Auto, Always, Never).
+- Fixed tooltips hidden by another tooltip addon being closed by the "no fade out" option.
