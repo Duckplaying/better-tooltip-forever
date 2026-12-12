@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publish a released version: git tag here, CurseForge upload from GitHub Actions.
 
-    python3 -I tools/publish.py            check only: nothing is written or sent
+    python3 -I tools/publish.py            check only: nothing is written or uploaded
     python3 -I tools/publish.py release    commit, tag v<version> and push (this triggers the upload)
     python3 -I tools/publish.py upload     upload to CurseForge (run by .github/workflows/curseforge.yml)
 
@@ -113,14 +113,20 @@ def multipart(metadata, filename, data):
     return "multipart/form-data; boundary=" + boundary, body
 
 
-def upload(info, api=API):
-    require_project(info)
+def authorize(info, api=API):
+    """Headers for the API and CurseForge's id of the .toc's interface; fails on a bad token."""
     headers = {"X-Api-Token": token(), "User-Agent": "addon-publish/1.0"}
     versions = call(urllib.request.Request(api + "game/versions", headers=headers))
+    return headers, game_version_id(versions, info["interface"])
+
+
+def upload(info, api=API):
+    require_project(info)
+    headers, game_version = authorize(info, api)
     metadata = {
         "changelog": read_text(info["changelog"]),
         "changelogType": "markdown",
-        "gameVersions": [game_version_id(versions, info["interface"])],
+        "gameVersions": [game_version],
         "releaseType": info.get("release_type", "release"),
         "isMarkedForManualRelease": bool(info.get("manual_release")),
     }
@@ -170,6 +176,7 @@ def main(argv, root):
             require_project(info)
             print("project %d, release type %s, manual release %s"
                   % (info["project_id"], info.get("release_type", "release"), bool(info.get("manual_release"))))
+            print("token accepted by CurseForge, game version id %d" % authorize(info)[1])
     except PublishError as err:
         print("FAILED: %s" % err)
         return 1
