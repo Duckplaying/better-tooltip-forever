@@ -42,6 +42,8 @@ local function addModifiers(dest, spellID, data, rank)
             dest.mods[#dest.mods + 1] = { id = spellID, au = m.au, op = m.op, v = v, m = m.m }
         elseif m.au == 79 or m.au == 136 then
             dest.mult[#dest.mult + 1] = { id = spellID, au = m.au, school = m.op, v = v, pt = m.pt, eq = m.eq, eg = m.eg }
+        elseif m.au == 122 then                          -- off-hand damage (Dual Wield Specialization)
+            dest.offhand = (dest.offhand or 0) + v
         end
     end
 end
@@ -132,9 +134,9 @@ end
 -- ---------------------------------------------------------------------------------------------
 -- Weapon data
 -- ---------------------------------------------------------------------------------------------
-local function normalisedSpeed(ranged)
+local function normalisedSpeed(ranged, offhand)
     if ranged then return 2.8 end
-    local itemID = call(GetInventoryItemID, "player", 16)
+    local itemID = call(GetInventoryItemID, "player", offhand and 17 or 16)
     if not itemID then return 2.4 end
     local info = C_Item and C_Item.GetItemInfoInstant
     local _, _, _, equipLoc, _, classID, subClassID = call(info, itemID)
@@ -143,12 +145,39 @@ local function normalisedSpeed(ranged)
     return 2.4
 end
 
-local function buildWeapon(c, ranged)
+--- The speed printed on the equipped weapon. UnitAttackSpeed has haste in it, which changes how often a weapon hits and not
+-- what a hit does. nil when the game does not say, or in a druid's form (its attacks have the form's own speed).
+local function itemSpeed(slot)
+    local _, class = call(UnitClass, "player")
+    if class == "DRUID" and (call(GetShapeshiftForm) or 0) > 0 then
+        local power = call(UnitPowerType, "player")
+        if power == 3 then return 1.0 end                -- Cat Form
+        if power == 1 then return 2.5 end                -- Bear Form
+    end
+    local data = call(C_TooltipInfo and C_TooltipInfo.GetInventoryItem, "player", slot)
+    if type(data) ~= "table" then return end
+    for _, line in ipairs(data.lines or {}) do
+        local text = line.rightText
+        if not issecret(text) and text then
+            local whole, part = tostring(text):match("(%d+)[%.,](%d%d)")
+            if whole then return tonumber(whole .. "." .. part) end
+        end
+    end
+end
+
+local function buildWeapon(c, ranged, offhand)
     local ap = c.meleeAP
     if ranged then ap = c.rangedAP end
     if not ap then return nil end
     local speed, mn, mx, pct
-    if ranged then
+    local apMult = 1
+    if offhand then
+        if ranged then return nil end
+        local _, s = call(UnitAttackSpeed, "player")      -- nil without a weapon in the off hand
+        local _, _, lo, hi, _, _, p = call(UnitDamage, "player")
+        speed, mn, mx, pct = s, lo, hi, p
+        apMult = 0.5 * (1 + (c.offhand or 0) / 100)    -- the off hand hits for half, more with talents; lo / hi include it
+    elseif ranged then
         local s, lo, hi, _, _, p = call(UnitRangedDamage, "player")
         speed, mn, mx, pct = s, lo, hi, p
     else
@@ -158,12 +187,14 @@ local function buildWeapon(c, ranged)
     end
     if not (speed and mn and mx) or speed <= 0 then return nil end
     pct = (pct and pct > 0) and pct or 1
-    local apTerm = ap / DT.Rule("attackPowerPerDps") * speed
+    local baseSpeed = itemSpeed(ranged and 18 or (offhand and 17 or 16)) or speed
+    local apTerm = ap / DT.Rule("attackPowerPerDps") * baseSpeed * apMult
     -- UnitDamage already includes AP and the damage-done multiplier: take both back out
     local rawMin, rawMax = mn / pct - apTerm, mx / pct - apTerm
     if rawMin < 0 then rawMin = 0 end
     if rawMax < rawMin then rawMax = rawMin end
-    return { min = rawMin, max = rawMax, speed = speed, normSpeed = normalisedSpeed(ranged), ap = ap, pct = pct }
+    return { min = rawMin, max = rawMax, speed = speed, baseSpeed = baseSpeed, normSpeed = normalisedSpeed(ranged, offhand), ap = ap, pct = pct,
+             apMult = apMult }
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -229,19 +260,29 @@ local function build()
     c.mods, c.mult = {}, {}
     for _, m in ipairs(talentCache.mods) do c.mods[#c.mods + 1] = m end
     for _, m in ipairs(talentCache.mult) do c.mult[#c.mult + 1] = m end
+    c.offhand = talentCache.offhand or 0                  -- % more off-hand damage
     readAuras(c)
     readForm(c.mult)
 
+    c.maxHealth = call(UnitHealthMax, "player")           -- Templar's Bulwark
+    c.maxMana = call(UnitPowerMax, "player", 0)           -- Arcane Wrath
+    c.daggerMain = function()                             -- Ghostly Strike, Hemorrhage
+        local itemID = call(GetInventoryItemID, "player", 16)
+        if not itemID then return false end
+        local _, _, _, _, _, classID, subClassID = call(C_Item and C_Item.GetItemInfoInstant, itemID)
+        return classID == 2 and subClassID == 15
+    end
+
     local weaponCache = {}
-    c.weapon = function(ranged)
-        local key = ranged and "r" or "m"
-        if weaponCache[key] == nil then weaponCache[key] = buildWeapon(c, ranged) or false end
+    c.weapon = function(ranged, offhand)
+        local key = offhand and "o" or ranged and "r" or "m"
+        if weaponCache[key] == nil then weaponCache[key] = buildWeapon(c, ranged, offhand) or false end
         return weaponCache[key] or nil
     end
 
     c.critChance = function(res)
-        if res.school == 1 then
-            if res.ranged then return c.rangedCrit end
+        if res.school == 1 or res.dt then                  -- res.dt: Arcane Shot, Holy Strike ... are attacks, not spells
+            if res.ranged or res.dt == 3 then return c.rangedCrit end
             return c.meleeCrit
         end
         local best
@@ -302,7 +343,8 @@ for _, ev in ipairs({ "PLAYER_LEVEL_UP", "PLAYER_EQUIPMENT_CHANGED", "SPELL_POWE
     DT.On(ev, Stats.Invalidate)
 end
 for _, ev in ipairs({ "UNIT_STATS", "UNIT_AURA", "UNIT_ATTACK_POWER", "UNIT_RANGED_ATTACK_POWER",
-                      "UNIT_SPELL_HASTE", "UNIT_PET", "UNIT_DAMAGE", "UNIT_RANGEDDAMAGE", "UNIT_ATTACK_SPEED" }) do
+                      "UNIT_SPELL_HASTE", "UNIT_PET", "UNIT_DAMAGE", "UNIT_RANGEDDAMAGE", "UNIT_ATTACK_SPEED",
+                      "UNIT_MAXHEALTH", "UNIT_MAXPOWER" }) do
     DT.On(ev, Stats.Invalidate, "player")
 end
 for _, ev in ipairs({ "TRAIT_CONFIG_UPDATED", "TRAIT_CONFIG_LIST_UPDATED", "ACTIVE_COMBAT_CONFIG_CHANGED",

@@ -155,6 +155,22 @@ local function tint(theme, comp, text)
     return damage(theme, comp.school, text)
 end
 
+--- " (Off Hand)" for a blow of the off hand, " (Main Hand)" for the other one of a spell that swings both, and the name of
+-- the Judgement for what a seal's Judgement does. The words are the game's own.
+local function handLabel(res, c)
+    if c.from then
+        local name = res.spellName and res.spellName(c.from) or ("#" .. c.from)
+        if c.stunned then name = name .. ", " .. (_G.LOSS_OF_CONTROL_DISPLAY_STUN or "Stunned") end
+        return " (" .. name .. ")"
+    end
+    if c.kind ~= "weapon" then return "" end
+    if c.offhand then return " (" .. (_G.INVTYPE_WEAPONOFFHAND or "Off Hand") .. ")" end
+    for _, other in ipairs(res.comps) do
+        if other.offhand then return " (" .. (_G.INVTYPE_WEAPONMAINHAND or "Main Hand") .. ")" end
+    end
+    return ""
+end
+
 -- ---------------------------------------------------------------------------------------------
 -- Section builders. Each takes (res, ctx, opts, L, T) and returns a list of strings.
 -- ---------------------------------------------------------------------------------------------
@@ -178,10 +194,16 @@ function builders.base(res, ctx, opts, L, T)
             value = string.format("%d%%", round(c.pct))
             if c.flat and c.flat ~= 0 then value = value .. " + " .. amount(c.flat) end
             if T.schools then value = tint(T, c, value) end           -- (the other themes leave it white)
+            if c.spCoef then
+                value = value .. " + " .. paint(T, "coef", pct(c.spCoef) .. " " .. L["of Spell Damage"])
+                if c.available then value = value .. paint(T, "dim", " (+" .. amount(c.spBonus) .. ")") end
+            end
             if c.perStack then value = value .. " " .. paint(T, "dim", L["per existing stack"]) end
         else
             if c.periodic then value = amount(c.base) else value = range(c.baseMin, c.baseMax) end
             value = tint(T, c, value)
+            if c.perRage then value = value .. paint(T, "dim", " \195\151 " .. (_G.RAGE or "Rage")) end
+            if c.rage then value = value .. " + " .. tint(T, c, amount(c.rage)) .. paint(T, "dim", " \195\151 " .. (_G.RAGE or "Rage")) end
             if c.cpStep then value = value .. paint(T, "dim", " + " .. amount(c.cpStep) .. " " .. L["per combo point"]) end
             local sLbl, aLbl = powerLabel(L, c)
             if sLbl then
@@ -206,7 +228,7 @@ function builders.base(res, ctx, opts, L, T)
                 value = value .. paint(T, "dim", ", " .. string.format(L["every %s sec"], oneDecimal(c.period)))
             end
         end
-        out[#out + 1] = paint(T, "label", label .. ":") .. " " .. value
+        out[#out + 1] = paint(T, "label", label .. handLabel(res, c) .. ":") .. " " .. value
     end
     return out
 end
@@ -214,7 +236,7 @@ end
 function builders.per10(res, ctx, opts, L, T)
     local out = {}
     for _, c in ipairs(res.comps) do
-        if c.per10 and c.available then
+        if c.per10 and c.available and not c.from then
             local heal = c.powerKind == "heal"
             local label = heal and L["Per 10 Spell Healing"] or L["Per 10 Spell Damage"]
             local value
@@ -232,7 +254,7 @@ end
 function builders.total(res, ctx, opts, L, T)
     local out = {}
     for _, c in ipairs(res.comps) do
-        if c.available and not c.onHit then
+        if c.available and (not c.onHit or c.proc) then
             local label, value = c.event and L["Per jump"] or L["Total"], nil
             if c.combo then
                 local parts = {}
@@ -243,8 +265,9 @@ function builders.total(res, ctx, opts, L, T)
                 label = L["Total"] .. " (" .. string.format(L["%d hits"], c.hits) .. ")"
                 value = tint(T, c, range(c.minAll, c.maxAll)) .. " " .. paint(T, "dim", "(" .. L["avg"] .. " " .. amount(c.totalAll) .. ")")
             elseif c.periodic then
-                if c.total and res.duration > 0 then
-                    label = string.format(L["Total over %s sec"], oneDecimal(res.duration))
+                local duration = c.duration or res.duration
+                if c.total and duration > 0 then
+                    label = string.format(L["Total over %s sec"], oneDecimal(duration))
                     value = tint(T, c, amount(c.total))
                 end
             elseif c.kind == "absorb" then
@@ -256,7 +279,7 @@ function builders.total(res, ctx, opts, L, T)
                     value = value .. paint(T, "dim", ", " .. string.format(L["%d targets"], c.chain) .. ": ") .. tint(T, c, amount(c.chainAvg))
                 end
             end
-            if value then out[#out + 1] = paint(T, "label", label .. ":") .. " " .. value end
+            if value then out[#out + 1] = paint(T, "label", label .. handLabel(res, c) .. ":") .. " " .. value end
         end
     end
     if opts.nameTalents and res.talents and #res.talents > 0 and #out > 0 and opts.spellName then
@@ -275,7 +298,7 @@ function builders.tick(res, ctx, opts, L, T)
                 local extra = c.ticks and (", " .. string.format(L["%d ticks"], c.ticks)) or ""
                 out[#out + 1] = paint(T, "label", L["Per Tick"] .. ":") .. " " .. tint(T, c, amount(c.tick))
                     .. paint(T, "dim", " " .. string.format(L["every %s sec"], oneDecimal(c.period)) .. extra)
-            elseif c.channelHits and c.avg then
+            elseif c.channelHits and c.avg and c.hitPeriod then
                 out[#out + 1] = paint(T, "label", L["per hit"]:gsub("^%l", string.upper) .. ":") .. " " .. tint(T, c, range(c.min, c.max))
                     .. paint(T, "dim", " " .. string.format(L["every %s sec"], oneDecimal(c.hitPeriod)))
             end
@@ -287,7 +310,7 @@ end
 function builders.dps(res, ctx, opts, L, T)
     local out = {}
     for _, c in ipairs(res.comps) do
-        if c.available and not c.onHit and not c.cap and not c.event and (c.avg or c.total) then
+        if c.available and not c.onHit and not c.cap and not c.event and not c.from and (c.avg or c.total) then
             local v, basis, secs = DT.Calc.perSecond(res, c, ctx)
             if v then
                 local heal = c.powerKind == "heal"
@@ -297,7 +320,7 @@ function builders.dps(res, ctx, opts, L, T)
                 elseif basis == "channel" then why = string.format(L["over %s sec channel"], oneDecimal(secs))
                 elseif basis == "swing" then why = string.format(L["per %s sec swing"], oneDecimal(secs))
                 else why = string.format(L["over %s sec cast"], oneDecimal(secs)) end
-                out[#out + 1] = paint(T, "label", (heal and L["HPS"] or L["DPS"]) .. ":") .. " "
+                out[#out + 1] = paint(T, "label", (heal and L["HPS"] or L["DPS"]) .. handLabel(res, c) .. ":") .. " "
                     .. tint(T, c, oneDecimal(v)) .. " " .. paint(T, "dim", "(" .. why .. ")")
             end
         end
@@ -311,10 +334,11 @@ function builders.crit(res, ctx, opts, L, T)
     for _, c in ipairs(res.comps) do
         if DT.Calc.CanCrit(c) then
             local m = res.crit.mult
-            out[#out + 1] = paint(T, "label", L["Crit"] .. ":") .. " " .. paint(T, "crit", oneDecimal(res.crit.chance) .. "%")
+            local hand = handLabel(res, c)
+            out[#out + 1] = paint(T, "label", L["Crit"] .. hand .. ":") .. " " .. paint(T, "crit", oneDecimal(res.crit.chance) .. "%")
                 .. " " .. L["for"] .. " " .. tint(T, c, range(c.min * m, c.max * m))
                 .. paint(T, "dim", " (x" .. oneDecimal(m) .. ")")
-            break
+            if hand == "" then break end                  -- one line, or one for each hand
         end
     end
     return out
@@ -327,7 +351,7 @@ function builders.efficiency(res, ctx, opts, L, T)
     local dmg, heal = 0, 0
     local dmgComp                    -- the first damage component: its school colours the damage per mana
     for _, c in ipairs(res.comps) do
-        if c.available and not c.onHit and not c.cap and not c.event then
+        if c.available and not c.onHit and not c.cap and not c.event and not c.from then
             local per = (c.total or c.chainAvg or c.totalAll or c.avg)
             if per then
                 if isHeal(c) then heal = heal + per else dmg = dmg + per; dmgComp = dmgComp or c end
@@ -351,7 +375,7 @@ function builders.attack(res, ctx, opts, L, T)
     local out = {}
     for _, c in ipairs(res.comps) do
         if c.kind == "weapon" and c.available ~= false and c.avg then
-            local line = paint(T, "label", L["Attack"] .. ":") .. " " .. L["weapon"] .. " " .. tint(T, c, range(c.weaponMin, c.weaponMax))
+            local line = paint(T, "label", L["Attack"] .. handLabel(res, c) .. ":") .. " " .. L["weapon"] .. " " .. tint(T, c, range(c.weaponMin, c.weaponMax))
                 .. " + " .. paint(T, "coef", oneDecimal(c.apTerm)) .. " " .. L[c.apKind == "rap" and "of Ranged Attack Power" or "of Attack Power"]
                 .. paint(T, "dim", ", " .. L["speed"] .. " " .. oneDecimal(c.speed or 0))
             out[#out + 1] = line
@@ -384,6 +408,7 @@ function Sections.build(res, ctx, opts)
     local L = DT.L
     local T = Sections.Theme(opts.db.theme)
     opts.nameTalents = opts.db.nameTalents
+    res.spellName = opts.spellName
     local lines = {}
     for _, id in ipairs(Sections.visible(opts.db, opts.role, opts.compact)) do
         for _, l in ipairs(builders[id](res, ctx, opts, L, T)) do lines[#lines + 1] = l end

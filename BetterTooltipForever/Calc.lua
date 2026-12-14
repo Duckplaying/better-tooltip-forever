@@ -12,6 +12,8 @@ local floor, max, min = math.floor, math.max, math.min
 local EF_DAMAGE, EF_HEAL, EF_WEAPON_FLAT, EF_WEAPON_FLAT2, EF_WEAPON_PCT, EF_WEAPON_NORM, EF_TRIGGER =
     2, 10, 17, 58, 31, 121, 64
 local AU_DOT, AU_HOT, AU_HOT_OBS, AU_LEECH, AU_ABSORB, AU_TRIGGER, AU_DUMMY = 3, 8, 20, 53, 69, 23, 226
+local AU_MANA_SHIELD = 97
+local EF_LEECH = 9                                       -- Death Coil: damage that also heals the caster
 local AU_SHIELD = 15                                     -- damage shield: hurts whoever hits the target
 
 -- SpellModOp values used by aura 107 (flat) / 108 (percent)
@@ -83,9 +85,9 @@ local function baseValue(e, spell, level)
     local pl = e.pl
     if pl and pl ~= 0 then
         local l = level or 1
-        local ml = spell.ml
+        local ml = e.ml or spell.ml                      -- e.ml / e.bl: the number is a linked spell's, with its own levels
         if ml and ml > 0 and l > ml then l = ml end
-        l = l - (spell.bl or 0)
+        l = l - (e.bl or spell.bl or 0)
         if l < 0 then l = 0 end
         b = b + pl * l
     end
@@ -110,7 +112,7 @@ end
 
 local function classify(e)
     local ef, au = e.ef, e.au or 0
-    if ef == EF_DAMAGE then return "dmg" end
+    if ef == EF_DAMAGE or ef == EF_LEECH then return "dmg" end
     if (ef == 6 or ef == 35) and au == AU_SHIELD then return "dmg" end          -- Thorns, Retribution Aura: damage per hit taken
     if ef == EF_HEAL then return "heal" end
     if ef == EF_WEAPON_PCT then return "wpct" end
@@ -121,7 +123,7 @@ local function classify(e)
         if au == AU_DOT then return "dot" end
         if au == AU_HOT or au == AU_HOT_OBS then return "hot" end
         if au == AU_LEECH then return "leech" end
-        if au == AU_ABSORB then return "absorb" end
+        if au == AU_ABSORB or au == AU_MANA_SHIELD then return "absorb" end
         if (au == AU_TRIGGER or au == AU_DUMMY) and e.tr then return "trigger" end
         if au == AU_DUMMY and e.lk == 1 then return "dot" end        -- ticks whose damage is read from a linked spell (Consecration)
     end
@@ -186,7 +188,9 @@ function Calc.analyze(spellID, ctx, live)
     local cd = spell.cd or 0
     res.cooldown = cd > 0 and max(0, applyOp(ops, OP.COOLDOWN, cd, used)) / 1000 or 0
     local du = spell.du or 0
+    if spell.dr then du = min(du + spell.dr * 5, spell.dm or (du + spell.dr * 5)) end     -- Rupture: shown at 5 combo points
     res.duration = du > 0 and applyOp(ops, OP.DURATION, du, used) / 1000 or 0
+    res.dt = spell.dt
 
     local critOps = Calc.addEffects(res, spell, spell.e, ctx, ops, used, path)
     if #res.comps == 0 then return nil end
@@ -195,7 +199,7 @@ function Calc.analyze(spellID, ctx, live)
     local chance = critOps and ctx.critChance and ctx.critChance(res)
     if chance then
         chance = max(0, min(100, applyOp(critOps, OP.CRIT, chance, used)))
-        local physical = res.school == Calc.SCHOOL_PHYSICAL
+        local physical = res.school == Calc.SCHOOL_PHYSICAL or res.dt ~= nil   -- a melee or ranged attack of any school
         local mult = physical and 2.0 or 1.5
         local o = critOps[OP.CRITDMG]
         if o then
@@ -211,49 +215,83 @@ function Calc.analyze(spellID, ctx, live)
     return res
 end
 
-local function sumWeapon(res, effects, spell, ctx, ops, used)
-    local pct, flat, normalized, have, perStack = nil, 0, false, false, false
-    for _, e in ipairs(effects) do
-        local k = classify(e)
-        if k == "wpct" or k == "wflat" or k == "wnorm" then
-            have = true
-            local value = applyOp(ops, OP.ALL, baseValue(e, spell, ctx.level), used)
-            value = applyOp(ops, EFFECT_OP[e.ix or 0], value, used)
-            if k == "wpct" then
-                pct = (pct or 0) + value
-                perStack = perStack or e.st == 1
-            else
-                flat = flat + value
-                normalized = normalized or k == "wnorm"
-            end
-        end
-    end
-    if not have then return end
-    local comp = { kind = "weapon", school = spell.sc or res.school, normalized = normalized, pct = (pct or 100), flat = flat,
-                   perStack = perStack, onHit = perStack }       -- Lacerate: this much per stack already on the target; no total / DPS / crit
-    local w = ctx.weapon and ctx.weapon(res.ranged)
+--- One swing of the weapon in one hand: `parts` is what the spell's weapon effects add up to.
+local function weaponComp(res, spell, ctx, ops, used, parts, offhand)
+    local flat = parts.inside * parts.pct / 100 + parts.outside      -- "(weapon + 28) x 250%" is shown as "250% + 70"
+    local comp = { kind = "weapon", school = spell.sc or res.school, normalized = parts.normalized, pct = parts.pct, flat = flat,
+                   perStack = parts.perStack, onHit = parts.perStack,    -- Lacerate: this much per stack already on the target; no total / DPS / crit
+                   offhand = offhand }
+    local w
+    if ctx.weapon then w = ctx.weapon(res.ranged, offhand) end
     comp.available = (w ~= nil)
+    local bonus = 0
+    if parts.sp ~= 0 and comp.school ~= Calc.SCHOOL_PHYSICAL then     -- Holy Strike, Seal of Command: Holy damage with a coefficient
+        comp.spCoef, comp.apCoef, comp.powerKind = parts.sp, 0, "dmg"
+        comp.power = schoolPower(ctx, comp.school)
+        if comp.power == nil then comp.available = false end
+        bonus = (comp.power or 0) * parts.sp
+        comp.spBonus = bonus
+    end
     if w then
         local ap = w.ap or 0
-        local speed = normalized and (w.normSpeed or w.speed) or w.speed
-        local apTerm = ap / DT.Rule("attackPowerPerDps") * (speed or 0)
+        local speed = parts.normalized and (w.normSpeed or w.speed) or w.baseSpeed or w.speed     -- haste does not change a hit
+        local apTerm = (ap + (parts.xap or 0)) / DT.Rule("attackPowerPerDps") * (speed or 0) * (w.apMult or 1)     -- off hand: half
         local mult = w.pct or ctx.physMult or 1
-        local mn = applyOp(ops, OP.DAMAGE, (w.min + apTerm) * comp.pct / 100 + flat, used) * mult
-        local mx = applyOp(ops, OP.DAMAGE, (w.max + apTerm) * comp.pct / 100 + flat, used) * mult
+        local mn = applyOp(ops, OP.DAMAGE, (w.min + apTerm) * parts.pct / 100 + flat, used) * mult + bonus
+        local mx = applyOp(ops, OP.DAMAGE, (w.max + apTerm) * parts.pct / 100 + flat, used) * mult + bonus
         comp.min, comp.max, comp.avg = mn, mx, (mn + mx) / 2
         comp.apTerm, comp.speed, comp.weaponMin, comp.weaponMax = apTerm, speed, w.min, w.max
         if res.nextSwing then
-            comp.extra = comp.avg - ((w.min + w.max) / 2 + ap / DT.Rule("attackPowerPerDps") * w.speed) * mult
+            comp.extra = comp.avg - ((w.min + w.max) / 2 + ap / DT.Rule("attackPowerPerDps") * (w.baseSpeed or w.speed)) * mult
         end
         comp.apKind = res.ranged and "rap" or "ap"
         comp.ap = ap
+        if (parts.hits or 1) > 1 then                  -- Windfury Weapon: two extra attacks
+            comp.channelHits, comp.hits = true, parts.hits
+            comp.minAll, comp.maxAll, comp.totalAll = mn * parts.hits, mx * parts.hits, comp.avg * parts.hits
+        end
     end
     res.comps[#res.comps + 1] = comp
     return comp
 end
 
+local function sumWeapon(res, effects, spell, ctx, ops, used)
+    local parts = { pct = nil, inside = 0, outside = 0, sp = 0, normalized = false, perStack = false }
+    local have = false
+    for _, e in ipairs(effects) do
+        local k = classify(e)
+        if k == "wpct" or k == "wflat" or k == "wnorm" then
+            have = true
+            local raw = baseValue(e, spell, ctx.level)
+            if e.dg and ctx.daggerMain and ctx.daggerMain() then raw = e.dg end     -- Ghostly Strike, Hemorrhage
+            local value = applyOp(ops, OP.ALL, raw, used)
+            value = applyOp(ops, EFFECT_OP[e.ix or 0], value, used)
+            if e.xap then                              -- Windfury: a whole swing with this much more attack power
+                parts.xap, parts.pct, parts.hits, parts.onHit = value, 100, e.xn, true
+            elseif k == "wpct" then
+                parts.pct = (parts.pct or 0) + value
+                parts.perStack = parts.perStack or e.st == 1
+                parts.onHit = parts.onHit or e.oh == 1
+                if e.sp and e.sp ~= 1 then parts.sp = parts.sp + e.sp end
+            else
+                if e.fx then parts.inside = parts.inside + value else parts.outside = parts.outside + value end
+                if e.sp and e.sp ~= 1 then parts.sp = parts.sp + e.sp end
+                parts.normalized = parts.normalized or k == "wnorm"
+            end
+        end
+    end
+    if not have then return end
+    parts.pct = parts.pct or 100
+    local first = weaponComp(res, spell, ctx, ops, used, parts, spell.wh == 2)        -- Shank, Mutilate's second blow
+    if parts.onHit then first.onHit, first.proc = true, true end                      -- Seal of Command: a proc, its damage is shown
+    if spell.wh == 3 and ctx.weapon and ctx.weapon(false, true) then                  -- Whirlwind, while dual wielding
+        weaponComp(res, spell, ctx, ops, used, parts, true)
+    end
+    return first
+end
+
 function Calc.CanCrit(c)
-    return c and c.available and c.avg and not (c.periodic or c.onHit or c.cap or c.event or c.kind == "absorb")
+    return c and c.available and c.avg and not (c.periodic or c.onHit or c.cap or c.event or c.noCrit or c.from or c.kind == "absorb")
 end
 
 function Calc.addEffects(res, spell, effects, ctx, ops, used, path)
@@ -261,7 +299,14 @@ function Calc.addEffects(res, spell, effects, ctx, ops, used, path)
     local critOps = Calc.CanCrit(weapon) and ops
     for _, e in ipairs(effects) do
         local kind = classify(e)
-        if kind == "trigger" then
+        if kind == "trigger" and e.jd == 1 then        -- a seal's Judgement: a cast of its own, with its own talents
+            local sub = DT.spells[e.tr]
+            if sub and sub.e then
+                res.from, res.baseScale, res.stunned = e.tr, e.jm, e.stun == 1
+                Calc.addEffects(res, sub, sub.e, ctx, matchMods({ sub }, ctx), used, { sub })
+                res.from, res.baseScale, res.stunned = nil, nil, nil
+            end
+        elseif kind == "trigger" then
             local sub = DT.spells[e.tr]
             if sub and sub.e and #path < 3 then
                 local before = #res.comps
@@ -304,7 +349,14 @@ function Calc.effectComp(res, spell, e, kind, ctx, ops, used)
     local physical = school == Calc.SCHOOL_PHYSICAL
     local ix = e.ix or 0
 
-    local base = baseValue(e, spell, ctx.level)
+    local base = baseValue(e, spell, ctx.level) * (res.baseScale or 1)
+    local noWeapon
+    if e.ws then                                             -- Flametongue: this much times the main hand's speed
+        local w
+        if ctx.weapon then w = ctx.weapon(false) end
+        noWeapon = w == nil
+        base = base * e.ws * (w and (w.baseSpeed or w.speed) or 0)
+    end
     local width = (e.v or 0) * base
     base = applyOp(ops, OP.ALL, base, used)
     if EFFECT_OP[ix] then base = applyOp(ops, EFFECT_OP[ix], base, used) end
@@ -342,6 +394,19 @@ function Calc.effectComp(res, spell, e, kind, ctx, ops, used)
     comp.cap = (e.cap == 1)                             -- Death Mark: the most the stored damage can be, not damage per cast
     comp.stored = e.sr                                  -- ... and the share of the damage dealt that is stored, per combo point
     comp.event = (e.ev == 1)                            -- Prayer of Mending: the heal comes when the target takes damage, once per jump
+    if e.hp then                                        -- Templar's Bulwark: a share of maximum health
+        base = e.hp * (ctx.maxHealth or 0)
+        comp.base, comp.noScaling = base, false
+    elseif e.wdps then                                  -- Hammer of the Righteous: times the main hand's damage per second
+        local w
+        if ctx.weapon then w = ctx.weapon(false) end
+        local apTerm = w and (w.ap or 0) / DT.Rule("attackPowerPerDps") * (w.baseSpeed or w.speed) or 0
+        local per = applyOp(ops, OP.ALL, e.wdps, used)
+        local speed = w and (w.baseSpeed or w.speed)
+        base = w and per * ((w.min + w.max) / 2 + apTerm) / speed or 0
+        width = w and per * (w.max - w.min) / speed or 0
+        comp.base, comp.noScaling = base, false
+    end
     comp.onHit = (e.au == AU_SHIELD) or e.oh == 1       -- damage shield / weapon poison: no cast, no DPS, no crit, dealt when something is hit
 
     local power
@@ -353,7 +418,12 @@ function Calc.effectComp(res, spell, e, kind, ctx, ops, used)
         if viaRanged then ap = ctx.rangedAP else ap = ctx.meleeAP end
     end
     comp.available = (sp == 0 or power ~= nil) and ((apc == 0 and apcp == 0) or ap ~= nil)
+    if noWeapon or (e.hp and not ctx.maxHealth) or (e.wdps and not (ctx.weapon and ctx.weapon(false))) then comp.available = false end
+    comp.from, comp.stunned, comp.rage, comp.perRage = res.from, res.stunned, e.rage, e.pr == 1
     local bonusSP = (power or 0) * sp
+    if e.mm and sp ~= 0 then                            -- Arcane Wrath: a share of maximum mana counts as spell damage
+        if ctx.maxMana then bonusSP = bonusSP + e.mm * ctx.maxMana * sp else comp.available = false end
+    end
     local bonusAP = (ap or 0) * apc
     local function apAt(n)                 -- the per combo point part at n combo points (only up to `apcap` count)
         local counted = e.apcap and min(n, e.apcap) or n
@@ -373,6 +443,8 @@ function Calc.effectComp(res, spell, e, kind, ctx, ops, used)
         mult = 1 + (ctx.meleeCrit or 0) / 100
         if ctx.meleeCrit == nil then comp.available = false end
     end
+    if e.hp then mult = 1 end                           -- "equal to ... maximum health": nothing raises it
+    comp.noCrit = e.hp ~= nil
     comp.mult = mult
     comp.per10 = (sp ~= 0) and (10 * sp * mult) or nil
 
@@ -384,8 +456,13 @@ function Calc.effectComp(res, spell, e, kind, ctx, ops, used)
 
     if periodic or kind == "absorb" then
         local period = (e.pe or 0) / 1000
+        local duration = res.duration
+        if periodic and spell ~= DT.spells[res.id] and (spell.du or 0) > 0 then    -- Pounce: the bleed's own time, not the stun's
+            duration = applyOp(ops, OP.DURATION, spell.du, used) / 1000
+        end
+        comp.duration = periodic and duration or nil
         local ticks
-        if periodic and period > 0 and res.duration > 0 then ticks = max(1, round(res.duration / period)) end
+        if periodic and period > 0 and duration > 0 then ticks = max(1, round(duration / period)) end
         if kind == "absorb" then
             comp.min, comp.max, comp.avg = totals(base)
             comp.periodic = false
@@ -395,7 +472,12 @@ function Calc.effectComp(res, spell, e, kind, ctx, ops, used)
                 comp.combo = {}
                 for n = 1, 5 do
                     local t = (base + cpStep * n + bonusSP + bonusAP + apAt(n)) * mult
-                    comp.combo[n] = { min = t * ticks, max = t * ticks, avg = t * ticks, tick = t }
+                    local count = ticks
+                    if spell.dr then                       -- Rupture: every combo point also makes it last longer
+                        local ms = min(spell.du + spell.dr * n, spell.dm or (spell.du + spell.dr * n))
+                        count = max(1, round(applyOp(ops, OP.DURATION, ms, used) / 1000 / period))
+                    end
+                    comp.combo[n] = { min = t * count, max = t * count, avg = t * count, tick = t, ticks = count }
                 end
                 comp.cpStep = cpStep
                 comp.tick = comp.combo[5].tick
@@ -443,8 +525,9 @@ end
 --- Damage / healing per second for a result. Returns value, basis ("duration"|"cooldown"|"cast"|"swing"|"channel"), seconds
 function Calc.perSecond(res, comp, ctx)
     if comp.event then return nil end
-    if comp.periodic and comp.total and res.duration > 0 then
-        return comp.total / res.duration, "duration", res.duration
+    local duration = comp.duration or res.duration
+    if comp.periodic and comp.total and duration > 0 then
+        return comp.total / duration, "duration", duration
     end
     local avg = comp.avg
     if not avg then return nil end

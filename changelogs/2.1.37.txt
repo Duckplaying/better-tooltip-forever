@@ -1,0 +1,20 @@
+## 2.1.37 (changes since the previous version)
+
+- Rogue: Shank is now calculated from the off-hand weapon.
+- Rogue: Mutilate now shows the main-hand and off-hand hits separately.
+- Fixed Backstab, Ambush, Shred, Ravage, Claw, Counterattack and Holy Strike: the flat damage is now multiplied by the weapon damage percentage.
+- New breakdowns: Blizzard, Rain of Fire, Hurricane, Volley, Lightning Shield, Shadowguard, Touch of Weakness, Execute, Death Coil, Inferno, Mana Burn, Feedback, Mana Shield, Lightwell, Contingency Plan, Light's Vigil, Lay on Hands, Holy Shield, Seal of Command, Seal of Fury, Seal of Light, Judgement of Light, Frostbrand Weapon, Immolation Trap, Searing Totem and Healing Stream Totem.
+- Priest: Holy Nova now shows its healing.
+- Paladin: Seals now show what their Judgement does (Command, Righteousness, Fury, Light).
+- Shaman: new breakdowns for the extra attacks of Windfury Weapon and Windfury Totem, and for the fire damage of Flametongue Weapon and Flametongue Totem.
+- Warrior: Execute now shows the extra damage per point of rage.
+- Druid: Frenzied Regeneration now shows the health per point of rage.
+- Fixed weapon abilities being calculated wrong while your attack speed is increased.
+- Fixed level scaling of Fire Nova, Penance, Lava Breath, Blizzard and Rain of Fire.
+- Rogue: fixed Rupture duration and total per combo point, and Ghostly Strike / Hemorrhage with a dagger.
+- Warrior: Whirlwind now includes the off-hand hit while dual wielding.
+- Paladin: fixed Templar's Bulwark, Hammer of the Righteous and Holy Strike (spell power was missing).
+- Mage: Arcane Wrath now includes the bonus from maximum mana.
+- Warlock: Hellfire and Health Funnel no longer count damage to yourself.
+- Druid: fixed Pounce bleed total; Swiftmend no longer shows a heal of 1.
+- Arcane Shot, Hammer of Wrath, Holy Strike and Judgements now use attack critical strike chance and damage.

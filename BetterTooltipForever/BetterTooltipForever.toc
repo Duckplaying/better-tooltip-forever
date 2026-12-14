@@ -8,7 +8,7 @@
 ## Notes-ruRU: Все подсказки игры, оформленные по типам (шрифт, размеры, разделители, темы), и подробный расчёт масштабирования заклинаний. Shift — подробности, Alt — исходная подсказка.
 ## Notes-ptBR: Todas as dicas do jogo, redesenhadas por tipo (fonte, tamanhos, separadores, temas), com o detalhamento do escalonamento dos feitiços. Shift para detalhes, Alt para a dica original.
 ## Author: Better Tooltip Forever contributors
-## Version: 2.1.36
+## Version: 2.1.37
 ## X-DataBuild: 1.60.1.71346
 ## SavedVariablesPerCharacter: BetterTooltipForeverDB
 ## OptionalDeps: LibSharedMedia-3.0
