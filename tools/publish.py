@@ -5,7 +5,7 @@
     python3 -I tools/publish.py release    commit, tag v<version> and push (this triggers the upload)
     python3 -I tools/publish.py upload     upload to CurseForge (run by .github/workflows/curseforge.yml)
 
-The version is the one in the .toc. What is uploaded is releases/BetterTooltipForever-<version>.zip
+The version is the one in the .toc. What is uploaded is releases/<version>.zip
 with changelogs/<version>.txt. The token comes from CF_API_TOKEN, or from
 ~/.config/btf/curseforge_token; it is never written to the repository.
 """
@@ -47,7 +47,7 @@ def load(root):
     toc = read_text(os.path.join(root, ADDON, ADDON + ".toc"))
     version = toc_field(toc, "Version")
     info = {"version": version, "interface": toc_field(toc, "Interface"), "tag": "v" + version,
-            "zip": os.path.join(root, "releases", "%s-%s.zip" % (ADDON, version)),
+            "zip": os.path.join(root, "releases", "%s.zip" % version),
             "changelog": os.path.join(root, "changelogs", version + ".txt")}
     for key in ("zip", "changelog"):
         if not os.path.isfile(info[key]):
