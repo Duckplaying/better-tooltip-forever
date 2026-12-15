@@ -52,6 +52,8 @@ def load(root):
     for key in ("zip", "changelog"):
         if not os.path.isfile(info[key]):
             raise PublishError("missing " + os.path.relpath(info[key], root))
+    if "TODO" in read_text(info["changelog"]):
+        raise PublishError("changelogs/%s.txt still has TODO lines" % version)
     check_zip(root, info["zip"])
     info.update(json.loads(read_text(os.path.join(root, "tools", "curseforge.json"))))
     return info
