@@ -1,0 +1,36 @@
+## 2.1.38 (changes since the previous version)
+
+- Game build 71427.
+- Paladin, Blizzard: "Holy Shock base healing before spell power increased by 100%."
+- Paladin, Blizzard: "Oath of Light bonus to Holy Shock increased by 74%."
+- Paladin, Blizzard: "Bonus to Flash of Light increased by 100%."
+- Paladin, Blizzard: "Oath of Light no longer has a Mana cost."
+- Paladin, Blizzard: "Infusion of Light no longer has charges and now decreases the cast time of Holy Light by 1 second for the full 15 seconds."
+- Priest, Blizzard: "Soul Warding: The Mana discount to Power Word: Shield from this talent has been increased to 60% (was 15%)."
+- Priest, Blizzard: "Penance: Base points of healing from this spell have been increased by 100%."
+- Priest, Blizzard: "Power Infusion: This talent now also always applies its effect to the Priest as well as the Priest s target."
+- Priest, Blizzard: "Power Word: Shield: This ability now benefits from Power Infusion."
+- Shaman, Blizzard: "Riptide cooldown reduced to 8 seconds (was 12). Benefit from spell power increased to 20% per tick (was 10%)."
+- Shaman, Blizzard: "Riptide now has an initial tick on application."
+- Shaman, Blizzard: "Riptide’s bonus to Chain Heal is increased to 50% (was 25%)."
+- Shaman, Blizzard: "Purification now also reduces the cast time of Healing Wave and Chain Heal by 0.1/0.2/0.3/0.4/0.5 seconds."
+- Shaman, Blizzard: "Tidal Focus now reduces the mana cost of healing spells by 2/4/6/8/10% (was 1/2/3/4/5%)."
+- Warrior, Blizzard: "Spearing Strike now generates 15 Rage (was a cost of 15 Rage)."
+- Warrior, Blizzard: "Spearing Strike now has a 15 second cooldown (was 20 seconds)."
+- Warrior, Blizzard: "Spearing Strike now also deals its increased damage against targets that have an active Physical damage Absorb (e.g. Ice Barrier, Mana Shield, Power Word: Shield, and Templar’s Bulwark)."
+- Warrior, Blizzard: "Mortal Strike now deals 150% Weapon damage (Was 100%)."
+- Warrior, Blizzard: "Enrage now gives you a 30% chance to deal 2/4/6/8/10% increased Physical damage after being the victim of any damaging attack and a 100% chance to deal 5/10/15/20/25% increased Physical damage after being the victim of a Critical Strike. Lasts 12 seconds."
+- Paladin, Holy Shock: base healing by rank 137/187/276/384 -> 274/374/552/768.
+- Priest, Penance: base healing per hit by rank 126/200/268/425 -> 252/400/536/850.
+- Priest, Power Infusion: its 20% damage and healing done now also applies to the Priest (counted once).
+- Priest, Soul Warding: Mana discount of Power Word: Shield 15% -> 60%.
+- Shaman, Purification: new cast time reduction of Healing Wave and Chain Heal, 0.1/0.2/0.3/0.4/0.5 sec by rank.
+- Shaman, Riptide: cooldown 12s -> 8s; spell power coefficient per tick 10% -> 20%; new tick on application (5 -> 6 ticks).
+- Shaman, Tidal Focus: Mana cost reduction by rank 1/2/3/4/5% -> 2/4/6/8/10%.
+- Warrior, Mortal Strike: weapon damage 100% -> 150% (all 4 ranks); bonus damage stays 85/110/135/160.
+- Warrior, Spearing Strike: cooldown 20s -> 15s.
+- Paladin, Oath of Light: effect value per level 6.66667 -> 10 (in the addon since 2.1.30).
+- Priest, Power Word: Shield: base absorb 44/86/154/226/291/368/470/591/749 -> 57/112/200/294/378/478/564/680/801; absorb per level 0.8/1.2/1.6/2/2.3/2.6/3/3.4/3.9 -> 1/1.6/2.1/2.6/3/3.4/3.6/3.9/4.2 (in the addon since 2.1.36).
+- Riptide total healing includes the new tick on application.
+- Power Infusion now adds its 20% to Power Word: Shield.
+- Power Infusion is no longer counted twice on the Priest.

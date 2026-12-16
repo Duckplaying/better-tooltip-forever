@@ -131,6 +131,10 @@ local function classify(e)
 end
 Calc.classify = classify
 
+-- Healing-done auras that also raise an absorb, by Blizzard's notes and not by any table: {aura spell = class mask of the
+-- spells}. Power Infusion raises Power Word: Shield (hotfix of 2026-12-15).
+local ABSORB_TOO = { [10060] = { 1, 0, 0, 0 } }
+
 --- Multiplier of "% damage / healing done" auras for a school mask.
 -- * The game's own physical multiplier (`ctx.physMult`, from UnitDamage) already holds every aura that raises Physical damage, and
 --   it only holds the ones that work with what is worn. So for a physical spell such an aura is not applied a second time here;
@@ -147,7 +151,10 @@ local function doneMultiplier(ctx, kind, schoolMask, used, spell, physical)
         elseif a.au == 79 then applies = (kind ~= "heal" and kind ~= "hot" and kind ~= "absorb")
                                      and band(a.school or 127, schoolMask) ~= 0
                                      and not (physical and not a.pt)
-        elseif a.au == 136 then applies = (kind == "heal" or kind == "hot") end
+        elseif a.au == 136 then
+            applies = kind == "heal" or kind == "hot"
+                      or (kind == "absorb" and ABSORB_TOO[a.id] ~= nil and spell ~= nil and maskMatches(ABSORB_TOO[a.id], spell.fm))
+        end
         if applies and a.eq then
             local worn = ctx.equipped and ctx.equipped(a.eq.c, a.eq.s)
             applies = worn == true
@@ -462,7 +469,7 @@ function Calc.effectComp(res, spell, e, kind, ctx, ops, used)
         end
         comp.duration = periodic and duration or nil
         local ticks
-        if periodic and period > 0 and duration > 0 then ticks = max(1, round(duration / period)) end
+        if periodic and period > 0 and duration > 0 then ticks = max(1, round(duration / period)) + (e.ip == 1 and 1 or 0) end
         if kind == "absorb" then
             comp.min, comp.max, comp.avg = totals(base)
             comp.periodic = false
