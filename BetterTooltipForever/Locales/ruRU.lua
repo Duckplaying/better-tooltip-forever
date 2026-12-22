@@ -82,6 +82,7 @@ L["Show the \"Hold key for details\" hint"] = "Показывать подска
 L["Show a \"+\" icon when details are available"] = "Показывать «+», когда есть подробности"
 L["Show the game's own tooltip while holding"] = "Стандартная подсказка при удержании"
 L["Show the spell ID"] = "Показывать ID заклинания"
+L["Show the spell school"] = "Показывать школу магии заклинания"
 L["Spell ID"] = "ID заклинания"
 L["Reset to defaults"] = "Сбросить настройки"
 L["Title size"] = "Размер заголовка"

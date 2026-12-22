@@ -97,6 +97,7 @@ L["Show the \"Hold key for details\" hint"] = "Mostrar el aviso \"Mantén la tec
 L["Show a \"+\" icon when details are available"] = "Mostrar un icono \"+\" cuando hay detalles disponibles"
 L["Show the game's own tooltip while holding"] = "Mostrar el tooltip original del juego mientras se mantiene"
 L["Show the spell ID"] = "Mostrar el ID del hechizo"
+L["Show the spell school"] = "Mostrar la escuela del hechizo"
 L["Spell ID"] = "ID del hechizo"
 L["Reset to defaults"] = "Restablecer valores"
 L["Title size"] = "Tamaño del título"

@@ -82,6 +82,7 @@ L["Show the \"Hold key for details\" hint"] = "Afficher l’indication « Mainte
 L["Show a \"+\" icon when details are available"] = "Afficher un « + » quand des détails sont disponibles"
 L["Show the game's own tooltip while holding"] = "Afficher l’infobulle d’origine en maintenant"
 L["Show the spell ID"] = "Afficher l’ID du sort"
+L["Show the spell school"] = "Afficher l’école du sort"
 L["Spell ID"] = "ID du sort"
 L["Reset to defaults"] = "Réinitialiser"
 L["Title size"] = "Taille du titre"

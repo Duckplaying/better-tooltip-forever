@@ -657,6 +657,8 @@ local function buildDetails(page)
     _, h = heading(page, L("What to show"), 0, y, PAGE_W); put(h)
     _, h = checkbox(page, L("Name talents that raise a value"), function() return db.nameTalents end,
         function(v) db.nameTalents = v end, -4, y, nil, scaling); put(h)
+    _, h = checkbox(page, L("Show the spell school"), function() return db.showSchool end,
+        function(v) db.showSchool = v end, -4, y, nil, scaling); put(h)
     _, h = checkbox(page, L("Show the spell ID"), function() return db.showSpellID end,
         function(v) db.showSpellID = v end, -4, y); put(h)
     return -y

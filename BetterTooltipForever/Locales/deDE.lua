@@ -82,6 +82,7 @@ L["Show the \"Hold key for details\" hint"] = "Hinweis „Taste für Details ged
 L["Show a \"+\" icon when details are available"] = "Ein „+“ anzeigen, wenn Details verfügbar sind"
 L["Show the game's own tooltip while holding"] = "Original-Tooltip anzeigen, solange gedrückt ist"
 L["Show the spell ID"] = "Zauber-ID anzeigen"
+L["Show the spell school"] = "Zauberschule anzeigen"
 L["Spell ID"] = "Zauber-ID"
 L["Reset to defaults"] = "Auf Standard zurücksetzen"
 L["Title size"] = "Titelgröße"

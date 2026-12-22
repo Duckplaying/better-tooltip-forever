@@ -62,6 +62,15 @@ function Tooltip.BuildLines(spellID, forceDetails)
             more = #DT.Sections.build(res, ctx, opts) > 0
         end
     end
+    -- the spell's school, in words (the spell's name only has its colour): first line of the details
+    if not compact and db.showSchool and data.sc then
+        local theme = DT.Sections.Theme(db.theme)
+        local text = DT.Sections.SchoolText(data.sc, DT.Sections.Palette(db.theme), theme.dim)
+        if text then
+            lines = lines or {}
+            table.insert(lines, 1, text)
+        end
+    end
     DT.cache[key] = (lines or more) and { lines = lines, more = more } or false
     return lines, more
 end
@@ -515,15 +524,19 @@ local function ours(tt)
 end
 
 --- The spell a macro button stands for (the one `#showtooltip` or the first spell of the macro names), or nil. The game
--- describes a macro slot with data of its own kind (Macro), whose id is not a spell: the spell is read from the button's
--- action slot, the way the game's own action bar does (GetActionInfo, then GetMacroSpell).
+-- describes a macro slot with data of its own kind (Macro), whose id is not always a spell: the spell is read from the
+-- button's action slot, the way the game's own action bar does. GetActionInfo answers "macro", id, subType: when the
+-- macro shows a spell right now the subType is "spell" and the id already is that spell (AssistedCombatManager.lua
+-- relies on the same); otherwise the id is the macro and GetMacroSpell gives its spell.
 function Tooltip.MacroSpell(tt)
-    if type(GetActionInfo) ~= "function" or type(GetMacroSpell) ~= "function" then return nil end
+    if type(GetActionInfo) ~= "function" then return nil end
     local owner = type(tt.GetOwner) == "function" and tt:GetOwner()
     local slot = type(owner) == "table" and owner.action
     if type(slot) ~= "number" or issecret(slot) then return nil end
-    local ok, kind, macro = pcall(GetActionInfo, slot)
+    local ok, kind, macro, subType = pcall(GetActionInfo, slot)
     if not ok or kind ~= "macro" or type(macro) ~= "number" or issecret(macro) then return nil end
+    if subType == "spell" and macro > 0 then return macro end
+    if type(GetMacroSpell) ~= "function" then return nil end
     local ok2, spellID = pcall(GetMacroSpell, macro)
     if ok2 and type(spellID) == "number" and not issecret(spellID) and spellID > 0 then return spellID end
     return nil

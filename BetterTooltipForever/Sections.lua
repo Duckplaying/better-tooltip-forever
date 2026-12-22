@@ -38,6 +38,27 @@ function Sections.SchoolColor(mask, palette)
     end
 end
 
+-- The names of the schools are the client's own (SPELL_SCHOOL<n>_CAP, see Locales/enUS.lua), keyed by the school's bit.
+local SCHOOL_KEYS = { [1] = "Physical", [2] = "Holy", [4] = "Fire", [8] = "Nature", [16] = "Frost", [32] = "Shadow", [64] = "Arcane" }
+
+--- The names of the schools in a mask, each in its own colour of `palette`, joined by " / " (Frostfire: "Fire / Frost"),
+-- or nil when the mask names no school.
+function Sections.SchoolText(mask, palette, dim)
+    mask = tonumber(mask) or 0
+    local names = {}
+    local b = 1
+    for _ = 1, 7 do
+        if bit.band(mask, b) ~= 0 then
+            local c = (palette or Sections.SCHOOL_COLORS)[b]
+            local name = DT.L[SCHOOL_KEYS[b]]
+            names[#names + 1] = c and string.format("|cff%02x%02x%02x%s|r", c[1] * 255, c[2] * 255, c[3] * 255, name) or name
+        end
+        b = b * 2
+    end
+    if #names == 0 then return nil end
+    return table.concat(names, "|cff" .. (dim or "9d9d9d") .. " / |r")
+end
+
 -- ---------------------------------------------------------------------------------------------
 -- Themes. One set of colours (hex, no "#") that every tooltip kind shares:
 --   label / value / dim / warn   the words of the breakdown lines

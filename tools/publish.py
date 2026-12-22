@@ -126,6 +126,7 @@ def upload(info, api=API):
     require_project(info)
     headers, game_version = authorize(info, api)
     metadata = {
+        "displayName": info["version"],          # without it CurseForge shows the file name, ".zip" and all
         "changelog": read_text(info["changelog"]),
         "changelogType": "markdown",
         "gameVersions": [game_version],

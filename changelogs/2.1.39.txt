@@ -1,0 +1,4 @@
+## 2.1.39 (changes since the previous version)
+
+- New: the spell's school is written in words (Fire, Nature, Frost ...) as the first line of the details, in the school's colour. Switch: "Show the spell school".
+- Fixed spell tooltips on action buttons whose macro shows a spell (#showtooltip).
