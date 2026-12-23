@@ -5,7 +5,7 @@ _G.BetterTooltipForever = DT
 DT.name = ADDON
 DT.spells = {}                       -- filled by Data/Spells_<CLASS>.lua (only the player's class)
 DT.classToken = select(2, UnitClass("player"))
-DT.version = "2.1.39"
+DT.version = "2.1.40"
 DT.ICON = "Interface\\AddOns\\" .. ADDON .. "\\Media\\icon"     -- Media/icon.tga (made by tools/make_icon.py)
 DT.PLUS_ICON = "Interface\\AddOns\\" .. ADDON .. "\\Media\\plus"  -- Media/plus.tga (made by tools/make_plus.py)
 
